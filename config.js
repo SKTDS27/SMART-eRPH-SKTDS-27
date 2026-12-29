@@ -5,7 +5,7 @@
  */
 window.ERPH_CONFIG = {
   // ==================== 1. SAMBUNGAN (wajib) ====================
-  API_URL: 'https://script.google.com/macros/s/GANTI-DENGAN-ID-DEPLOYMENT/exec',   // URL Web App Apps Script (berakhir /exec)
+  API_URL: 'https://script.google.com/macros/s/AKfycbyaYOYtYocGJ7_LOGftYPatg-IwGUEJV_jv21waTK0qN1HuDtkGnJqr6wiJmzazlDdfAw/exec',   // URL Web App Apps Script (berakhir /exec)
   SUPABASE_URL: 'https://agbhinstnngcteudhpzb.supabase.co',                      // Supabase -> Settings -> API
   SUPABASE_ANON_KEY: 'sb_publishable_Wz04p2JpDJE5NPwyv0bX6A_z93fIsmG',                   // kunci AWAM sahaja
 
