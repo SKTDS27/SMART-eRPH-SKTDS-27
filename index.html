@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3a0e30">
+  <title>SMART eRPH</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b1a4b'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='800' font-size='13' text-anchor='middle' fill='white'%3Ee%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="tema.css">
+</head>
+<body>
+
+<!-- Skrin log masuk -->
+<div id="login" class="login" hidden>
+  <div class="login-card">
+    <div class="logo" id="login-logo">eR</div>
+    <h1>SMART eRPH</h1>
+    <p class="sub" id="login-sub">Sistem Pengurusan Rancangan Pengajaran Harian</p>
+    <div id="login-live">
+      <button class="btn primary" id="btn-google" type="button">Log masuk dengan Google</button>
+      <p class="hint" style="margin-top:10px">Guna akaun emel sekolah yang telah didaftarkan oleh pentadbir.</p>
+    </div>
+    <p class="hint" id="login-msg" style="margin-top:14px"></p>
+    <p class="hint" style="margin-top:12px"><a href="manual.html" target="_blank" rel="noopener">Manual pengguna</a></p>
+  </div>
+</div>
+
+<!-- Aplikasi -->
+<div id="app" class="app" hidden>
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo" id="brand-logo">SA</div>
+      <div><b>SMART eRPH</b><small id="brand-school">Nama Sekolah</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="semester"><small></small><b id="brand-moto"></b></div>
+      <a class="logout" href="manual.html" target="_blank" rel="noopener" style="text-decoration:none"><span data-icon="book"></span> Manual Pengguna</a>
+      <button class="logout" id="btn-logout" type="button"><span data-icon="logout"></span> Log Keluar</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="top">
+      <div class="row" style="gap:12px;flex-wrap:nowrap">
+        <button class="hamburger" id="btn-menu" type="button" aria-label="Menu"><span data-icon="menu"></span></button>
+        <div class="top-title"><b>Sistem Pengurusan eRPH</b><small id="top-sub"></small></div>
+      </div>
+      <a class="userchip" href="#/profil" id="userchip" style="text-decoration:none"></a>
+    </header>
+    <main class="content" id="view"></main>
+    <nav class="bawah" aria-label="Menu pantas">
+      <a href="#/dashboard" data-b="dashboard"><span data-icon="grid"></span>Utama</a>
+      <a href="#/jadual" data-b="jadual"><span data-icon="calendar"></span>Jadual</a>
+      <a href="#/rph" data-b="rph"><span data-icon="edit"></span>RPH</a>
+      <a href="#/pbd" data-b="pbd"><span data-icon="clipboard"></span>PBD</a>
+      <button type="button" data-b="menu" onclick="document.body.classList.toggle('nav-open')"><span data-icon="menu"></span>Menu</button>
+    </nav>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts"></div>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="api.js"></script>
+<script src="templates.js"></script>
+<script src="dashboard.js"></script>
+<script src="jadual.js"></script>
+<script src="rph.js"></script>
+<script src="pbd.js"></script>
+<script src="minggu.js"></script>
+<script src="pengesahan.js"></script>
+<script src="relief.js"></script>
+<script src="laporan.js"></script>
+<script src="profil.js"></script>
+<script src="tetapan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
