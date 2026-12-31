@@ -10,25 +10,36 @@
       function draw() {
         var u = S.user, py = u.penyelia ? ERPH.guruNama(u.penyelia) : '';
         v.innerHTML =
-          '<div class="page-head"><div><div class="eyebrow">Akaun</div><h1>Profil Saya</h1><p>Kemas kini maklumat peribadi, jawatan dan subjek yang anda ajar.</p></div></div>' +
+          '<div class="page-head"><div><div class="eyebrow">Akaun</div><h1>Profil Saya</h1><p>' + (u.sistem ? 'Akaun ini mengurus sistem sahaja. Ia tidak disenaraikan sebagai guru.' : 'Kemas kini maklumat peribadi, jawatan dan subjek yang anda ajar.') + '</p></div></div>' +
           '<div class="grid" style="grid-template-columns:300px minmax(0,1fr);align-items:start" id="prof-grid">' +
           '<div class="card" style="text-align:center">' + '<div style="display:flex;justify-content:center;margin-bottom:12px">' + UI.avatar(u, 'lg') + '</div>' +
-          '<h2 style="font-size:15px">' + esc(u.nama) + '</h2><div class="small muted">' + esc(u.jawatan) + '</div><div class="small muted" style="word-break:break-all">' + esc(u.emel) + '</div>' +
+          '<h2 style="font-size:15px">' + esc(u.nama) + '</h2>' + (u.sistem ? '' : '<div class="small muted">' + esc(u.jawatan) + '</div>') + '<div class="small muted" style="word-break:break-all">' + esc(u.emel) + '</div>' +
           '<div style="margin:12px 0 6px"><button class="btn sm" id="btn-foto" type="button">' + UI.icon('camera') + 'Tukar Gambar</button><input type="file" id="in-foto" accept="image/*" hidden></div>' +
           '<div class="hint">Gambar profil boleh dilihat oleh warga sekolah.</div>' +
-          '<div class="semester" style="text-align:left;margin-top:14px"><small>Penyelia</small><b>' + (py ? esc(py) : 'Belum ditetapkan') + '</b></div>' +
-          '<div class="semester" style="text-align:left"><small>Peranan sistem</small><b>' + UI.jawatanPeranan(u.peranan) + '</b></div></div>' +
-          '<div class="card"><div class="card-h"><h2>Maklumat Guru</h2></div><form id="f-prof"><div class="fgrid">' +
-          '<div class="field"><label>Nama penuh</label><input name="nama" value="' + esc(u.nama) + '" required maxlength="120"></div>' +
+          (u.sistem ? '' : '<div class="semester" style="text-align:left;margin-top:14px"><small>Penyelia</small><b>' + (py ? esc(py) : 'Belum ditetapkan') + '</b></div>') +
+          '<div class="semester" style="text-align:left' + (u.sistem ? ';margin-top:14px' : '') + '"><small>Peranan sistem</small><b>' + UI.jawatanPeranan(u.peranan) + '</b></div></div>' +
+          '<div class="card"><div class="card-h"><h2>' + (u.sistem ? 'Maklumat Akaun' : 'Maklumat Guru') + '</h2></div><form id="f-prof"><div class="fgrid">' +
+          '<div class="field" data-guru><label>Nama penuh</label><input name="nama" value="' + esc(u.sistem ? '' : u.nama) + '" required maxlength="120"></div>' +
           '<div class="field"><label>No. telefon</label><input name="telefon" value="' + esc(u.telefon) + '" placeholder="012-3456789" inputmode="tel" maxlength="30"></div>' +
-          '<div class="field full"><label>Jawatan</label><select name="jawatan">' + UI.options(S.jawatan, u.jawatan) + '</select></div>' +
-          '<div class="field"><label>Subjek diajar</label><input name="subjek_diajar" value="' + esc(u.subjek_diajar) + '" placeholder="Bahasa Melayu, Sains"></div>' +
-          '<div class="field"><label>Kelas diajar</label><input name="kelas_diajar" value="' + esc(u.kelas_diajar) + '" placeholder="3 Bestari, 4 Cekal"></div></div>' +
+          '<div class="field full"><label>' + (u.peranan === 'admin' ? 'Kegunaan akaun' : 'Jawatan') + '</label><select name="jawatan">' + UI.options(S.jawatan.map(function (j) { return { v: j, l: j === ERPH_CORE.NAMA_SISTEM ? j + ' (urus sistem sahaja, tidak mengajar)' : j }; }), u.jawatan) + '</select>' +
+          (u.peranan === 'admin' ? '<div class="hint" id="jw-hint"></div>' : '') + '</div>' +
+          '<div class="field" data-guru><label>Subjek diajar</label><input name="subjek_diajar" value="' + esc(u.subjek_diajar) + '" placeholder="Bahasa Melayu, Sains"></div>' +
+          '<div class="field" data-guru><label>Kelas diajar</label><input name="kelas_diajar" value="' + esc(u.kelas_diajar) + '" placeholder="3 Bestari, 4 Cekal"></div></div>' +
           '<div class="row" style="justify-content:flex-end"><button class="btn primary" type="submit">Simpan Profil</button></div></form></div></div>' +
-          (ERPH.isReviewer() || u.ada_tandatangan ? '<div class="card" id="sig-card" style="margin-top:14px"></div>' : '');
+          (ERPH.bolehSahkan() || u.ada_tandatangan ? '<div class="card" id="sig-card" style="margin-top:14px"></div>' : '');
         if (window.innerWidth < 860) v.querySelector('#prof-grid').style.gridTemplateColumns = '1fr';
         if (v.querySelector('#sig-card')) sigLoad();
+        ikutJawatan();
       }
+      /** Admin yang memilih "Pentadbir Sistem" tidak perlu mengisi nama, subjek atau kelas. */
+      function ikutJawatan() {
+        var f = v.querySelector('#f-prof'), h = v.querySelector('#jw-hint'), sis = f.jawatan.value === ERPH_CORE.NAMA_SISTEM;
+        f.querySelectorAll('[data-guru]').forEach(function (x) { x.hidden = sis; });
+        f.nama.disabled = sis;
+        if (h) h.textContent = sis ? 'Akaun ini tidak dipaparkan dalam senarai guru, relief atau laporan.' + (S.user.sistem ? '' : ' Guru yang diselia oleh akaun ini perlu diberi penyelia baharu.')
+          : 'Pilih Pentadbir Sistem jika akaun ini hanya mengurus sistem.';
+      }
+      v.addEventListener('change', function (e) { if (e.target.name === 'jawatan') ikutJawatan(); });
 
       // ---------------- tandatangan digital (penyelia / pentadbir)
       var sig = { semasa: '', baru: '', fail: null };
@@ -36,7 +47,7 @@
       function sigHtml() {
         var c = v.querySelector('#sig-card'); if (!c) return;
         var imej = function (d) { return '<div class="sig-box"><img alt="Tandatangan" src="' + d + '"></div>'; };
-        if (!ERPH.isReviewer()) {   // bekas penyemak: tandatangan kekal pada RPH yang pernah disahkannya
+        if (!ERPH.bolehSahkan()) {   // bekas penyemak: tandatangan kekal pada RPH yang pernah disahkannya
           c.innerHTML = '<div class="card-h"><h2>Tandatangan Digital</h2></div>' + (sig.semasa
             ? '<p class="small muted" style="margin:0 0 10px">Anda bukan lagi penyelia, tetapi tandatangan ini masih dipaparkan pada RPH yang pernah anda sahkan. Jika dibuang, ia hilang daripada PDF RPH tersebut yang dijana selepas ini.</p>' + imej(sig.semasa) + '<button class="btn danger" id="sig-buang" type="button">Buang</button>'
             : '<div class="small muted">Tandatangan telah dibuang.</div>');
@@ -99,7 +110,7 @@
 
       async function save(extra) {
         var f = v.querySelector('#f-prof'), o = Object.fromEntries(new FormData(f));
-        if (!o.nama.trim()) o.nama = S.user.nama;
+        if (!(o.nama || '').trim()) o.nama = S.user.nama; // medan nama dimatikan bagi akaun sistem
         Object.assign(o, extra || {});
         await ERPH.api('profil.simpan', o);
         await ERPH.refreshBoot(); draw();

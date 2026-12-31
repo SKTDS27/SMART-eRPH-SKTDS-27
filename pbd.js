@@ -79,14 +79,14 @@
       function draw() {
         var r = data.ringkas;
         v.innerHTML =
-          '<div class="page-head"><div><div class="eyebrow">Modul PBD</div><h1>Rekod Perkembangan Murid</h1><p>Isi tahap penguasaan (TP1–TP6) murid bagi setiap RPH yang telah anda sediakan. Anda juga boleh membuka minggu-minggu lepas atau semua kelas untuk melengkapkan murid yang belum dinilai.</p></div>' +
+          '<div class="page-head"><div><div class="eyebrow">Modul PBD</div><h1>Rekod Perkembangan Murid</h1><p>Isi tahap penguasaan (TP1–TP6) murid bagi setiap RPH yang telah anda sediakan. Anda juga boleh membuka minggu-minggu lepas atau semua kelas untuk melengkapkan murid yang belum dinilai. Tasmik tidak memerlukan PBD, jadi RPHnya tidak disenaraikan. Kelas yang ditangguhkan juga tidak dikira.</p></div>' +
           '<div class="actions"><select id="sel-minggu" style="width:auto;max-width:330px">' + ERPH.weekOptions(mid, { semua: 'Semua minggu (belum lengkap)' }) + '</select>' +
           '<select id="sel-kelas" style="width:auto"><option value="semua">Semua kelas</option>' + data.kelas.map(function (k) { return '<option value="' + esc(k) + '"' + (k === kelas ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></div></div>' + tab('') +
           (data.tertunggak && mid !== 'semua' ? '<div class="alert warn" style="margin-bottom:14px">' + UI.icon('alert') + '<div class="grow"><b>' + data.tertunggak + ' RPH belum lengkap penilaian PBD</b>Termasuk minggu-minggu lepas.</div><button class="btn sm" data-all type="button">Lihat semua</button></div>' : '') +
           '<div class="card flat" style="margin-bottom:12px;padding:12px 16px"><span class="mono small"><b>' + r.jumlah + '</b> RPH · <b>' + r.siap + '</b> telah diisi · <b>' + r.belum + '</b> belum diisi</span></div>' +
           (data.rph.length ? data.rph.map(function (x) {
             var pct = x.jumlah_murid ? Math.round(x.dinilai / x.jumlah_murid * 100) : 0;
-            return '<div class="rph-item" data-id="' + esc(x.id) + '"><div class="row between" style="flex-wrap:nowrap"><div class="grow"><div class="top-line"><h3>' + esc(x.subjek) + '</h3><span class="muted small">' + esc(x.kelas) + '</span>' + UI.statusChip(x.status) + '</div>' +
+            return '<div class="rph-item" data-id="' + esc(x.id) + '"><div class="row between" style="flex-wrap:nowrap"><div class="grow"><div class="top-line"><h3>' + esc(x.subjek) + '</h3><span class="muted small">' + esc(x.kelas) + '</span>' + UI.statusChip(x.status) + UI.tangguhChip(x) + '</div>' +
               '<div class="meta mono">' + esc(UI.fmtDate(x.tarikh)) + ', ' + esc(UI.fmtDayName(x.tarikh).toLowerCase()) + ' · ' + esc(x.masa_mula) + '–' + esc(x.masa_tamat) + ' · Minggu ' + esc(x.minggu_no) + '</div>' +
               (x.jumlah_murid ? '<div class="row" style="margin-top:8px;gap:10px"><div class="progress" style="width:150px"><i style="width:' + pct + '%"></i></div><span class="small ' + (x.lengkap ? '' : 'muted') + '">' + x.dinilai + ' / ' + x.jumlah_murid + ' murid dinilai</span></div>' :
                 '<div class="small" style="color:var(--amber);margin-top:6px">Tiada murid yang sesuai untuk subjek ini dalam kelas ini. Minta pentadbir menambah murid atau menetapkan agama murid dalam Tetapan.</div>') + '</div>' +

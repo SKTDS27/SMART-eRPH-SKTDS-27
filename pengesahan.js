@@ -6,7 +6,7 @@
   ERPH.pages.pengesahan = {
     render: async function (v) {
       var S = ERPH.S, mid = S.mingguSemasa || '', status = 'Dihantar', guru = '', list = [], sel = {}, open = {};
-      var gurus = S.guru.filter(function (g) { return g.emel !== S.user.emel; });
+      var gurus = S.guru.filter(function (g) { return g.emel !== S.user.emel || S.user.sah_sendiri; });   // Guru Besar mengesahkan RPH sendiri
 
       async function load() { list = await ERPH.api('pengesahan.senarai', { minggu_id: mid, status: status, guru: guru }); sel = {}; draw(); }
 

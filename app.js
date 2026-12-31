@@ -8,10 +8,10 @@
   var NAV = [
     { id: 'dashboard', label: 'Dashboard', icon: 'grid' },
     { id: 'jadual', label: 'Jadual Waktu', icon: 'calendar' },
-    { id: 'rph', label: 'Pengisian RPH', icon: 'edit' },
-    { id: 'pbd', label: 'Rekod Perkembangan Murid', icon: 'clipboard' },
+    { id: 'rph', label: 'Pengisian RPH', icon: 'edit', guru: true },
+    { id: 'pbd', label: 'Rekod Perkembangan Murid', icon: 'clipboard', guru: true },
     { id: 'minggu', label: 'RPH Mengikut Minggu', icon: 'table' },
-    { id: 'pengesahan', label: 'Pengesahan Pentadbir', icon: 'shield', role: 'reviewer' },
+    { id: 'pengesahan', label: 'Pengesahan Pentadbir', icon: 'shield', role: 'sahkan' },
     { id: 'relief', label: 'Pengurusan Guru Relief', labelGuru: 'Tugas Relief Saya', icon: 'users' },
     { id: 'laporan', label: 'Laporan', icon: 'chart', role: 'reviewer' },
     { id: 'profil', label: 'Profil Saya', icon: 'user' },
@@ -19,7 +19,14 @@
   ];
 
   ERPH.isAdmin = function () { return ERPH.S && ERPH.S.user.peranan === 'admin'; };
-  ERPH.isReviewer = function () { return ERPH.S && (ERPH.S.user.peranan === 'admin' || ERPH.S.user.peranan === 'penyelia'); };
+  ERPH.isReviewer = function () { return ERPH.S && /^(admin|gb|penyelia)$/.test(ERPH.S.user.peranan); };
+  /** Melihat semua guru: admin dan Guru Besar. */
+  ERPH.lihatSemua = function () { return ERPH.S && !!ERPH.S.user.lihat_semua; };
+  /** Mengesahkan RPH: Guru Besar dan GPK, bukan admin sistem. */
+  ERPH.bolehSahkan = function () { return ERPH.S && !!ERPH.S.user.boleh_sahkan; };
+  /** Akaun admin yang hanya mengurus sistem (tidak mengajar). */
+  ERPH.sistem = function () { return ERPH.S && !!ERPH.S.user.sistem; };
+  function bolehBuka(n) { return !(n.guru && ERPH.sistem()) && (!n.role || (n.role === 'admin' ? ERPH.isAdmin() : n.role === 'sahkan' ? ERPH.bolehSahkan() : ERPH.isReviewer())); }
   /** Guru aktif, atau (bagi penyemak) guru yang disekat/berpindah yang rekodnya masih ada. */
   ERPH.guruById = function (emel) { return ERPH.S.guru.concat(ERPH.S.guruLama).filter(function (x) { return x.emel === emel; })[0] || null; };
   ERPH.guruNama = function (emel) { var g = ERPH.guruById(emel); return g ? g.nama : emel; };
@@ -122,13 +129,16 @@
     $('#userchip').innerHTML = UI.avatar(S.user, 'sm') + '<span class="n">' + esc(S.user.nama) + '</span>';
     var tg = S.tertunggak.length, lencana = { rph: tg + S.bilKembali, relief: S.bilRelief };
     var maksud = { rph: [tg ? tg + ' minggu ditutup belum lengkap' : '', S.bilKembali ? S.bilKembali + ' RPH dikembalikan' : ''].filter(Boolean).join(', '), relief: 'RPH relief belum dibuat' };
-    $('#nav').innerHTML = NAV.filter(function (n) {
-      return !n.role || (n.role === 'admin' ? ERPH.isAdmin() : ERPH.isReviewer());
-    }).map(function (n) {
+    $('#nav').innerHTML = NAV.filter(bolehBuka).map(function (n) {
       var lab = n.labelGuru && !ERPH.isReviewer() ? n.labelGuru : n.label;
       return '<a href="#/' + n.id + '" data-nav="' + n.id + '">' + UI.icon(n.icon) + '<span>' + esc(lab) + '</span>' +
         (lencana[n.id] ? '<span class="badge" title="' + esc(maksud[n.id]) + '">' + lencana[n.id] + '</span>' : '') + '</a>';
     }).join('');
+    // bar bawah telefon (hanya dalam tema sekolah lain): butang ketiga dan keempat ikut kegunaan akaun
+    var bar = document.querySelectorAll('.bawah a');
+    if (bar.length >= 4) (ERPH.sistem() ? [['laporan', 'chart', 'Laporan'], ['tetapan', 'settings', 'Tetapan']] : [['rph', 'edit', 'RPH'], ['pbd', 'clipboard', 'PBD']]).forEach(function (b, i) {
+      var a = bar[i + 2]; a.setAttribute('href', '#/' + b[0]); a.setAttribute('data-b', b[0]); a.innerHTML = UI.icon(b[1]) + b[2];
+    });
     UI.hydrateIcons($('.side-foot'));
     if (KREDIT && !$('#btn-kredit')) {
       var kb = document.createElement('button');
@@ -184,7 +194,7 @@
     var parts = hs.split('?')[0].split('/');
     var id = parts[0] || 'dashboard', page = ERPH.pages[id];
     var meta = NAV.filter(function (n) { return n.id === id; })[0];
-    if (!page || (meta && meta.role === 'admin' && !ERPH.isAdmin()) || (meta && meta.role === 'reviewer' && !ERPH.isReviewer())) { id = 'dashboard'; page = ERPH.pages.dashboard; }
+    if (!page || (meta && !bolehBuka(meta))) { id = 'dashboard'; page = ERPH.pages.dashboard; }
     markNav();
     document.body.classList.remove('nav-open');
     var view = $('#view'), host = document.createElement('div'), my = ++token;

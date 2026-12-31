@@ -13,9 +13,9 @@
   ERPH.pages.laporan = {
     render: async function (v) {
       var S = ERPH.S, f = { guru: '', penyelia: '', minggu_id: S.mingguSemasa || '', subjek: '', status: '', dari: '', hingga: '' }, d = null;
-      var jenisAdmin = S.user.peranan === 'admin';
+      var jenisAdmin = ERPH.lihatSemua();
       // penyelia yang mempunyai guru di bawahnya (untuk penapis GB/admin)
-      var penyeliaOpt = S.guru.filter(function (g) { return (g.peranan === 'admin' || g.peranan === 'penyelia') && S.guru.some(function (x) { return x.penyelia === g.emel; }); });
+      var penyeliaOpt = S.guru.filter(function (g) { return g.boleh_sahkan && S.guru.some(function (x) { return x.penyelia === g.emel; }); });
 
       var giliran = 0;
       async function load() {
@@ -67,7 +67,7 @@
           '<div class="grid g5" style="margin-bottom:16px"><div class="kpi"><small>Guru terlibat</small><b>' + k.guru_terlibat + '</b></div><div class="kpi"><small>RPH dihantar</small><b>' + k.rph_dihantar + '</b></div>' +
           '<div class="kpi amber"><small>Menunggu pengesahan</small><b>' + k.menunggu + '</b></div><div class="kpi green"><small>Disahkan</small><b>' + k.disahkan + '</b></div><div class="kpi red"><small>Perlu pembetulan</small><b>' + k.betul + '</b></div></div>' + chart() + '</div>' +
           '<div class="card" style="margin-bottom:14px"><div class="card-h"><div><h2>Guru belum menghantar RPH' + (d.minggu_rujukan_no ? ' — Minggu ' + esc(d.minggu_rujukan_no) : '') + '</h2><div class="small muted">Guru dikira belum menghantar jika masih ada draf, atau ada waktu dalam Jadual Waktu tanpa RPH dan tanpa sebab.' +
-          (d.tarikh_akhir ? ' Tarikh akhir: <b>' + esc(UI.fmtMasa(d.tarikh_akhir)) + '</b>' + (d.lepas_akhir ? ' (sudah lepas).' : '.') : jenisAdmin ? ' Tarikh akhir belum ditetapkan; tetapkan di <a href="#/tetapan">Tetapan Sekolah</a> untuk menanda hantaran lewat.' : '') + '</div></div>' +
+          (d.tarikh_akhir ? ' Tarikh akhir: <b>' + esc(UI.fmtMasa(d.tarikh_akhir)) + '</b>' + (d.lepas_akhir ? ' (sudah lepas).' : '.') : ERPH.isAdmin() ? ' Tarikh akhir belum ditetapkan; tetapkan di <a href="#/tetapan">Tetapan Sekolah</a> untuk menanda hantaran lewat.' : '') + '</div></div>' +
           (d.belum_hantar.length ? '<button class="btn sm" data-copy type="button">' + UI.icon('copy') + 'Salin peringatan</button>' : '') + '</div>' +
           (d.belum_hantar.length ? '<div class="mini-list" style="max-height:none">' + d.belum_hantar.map(function (g) {
             var wa = waLink(g.telefon, 'Assalamualaikum ' + g.nama + ', peringatan: sila hantar RPH Minggu ' + d.minggu_rujukan_no + ' melalui SMART eRPH. Terima kasih.');

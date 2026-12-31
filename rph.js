@@ -83,6 +83,15 @@
 
       function bolehEdit(r) { return r.status === 'Draf' || r.status === 'Perlu Pembetulan'; }
 
+      function ringkasSlot(r) { return UI.fmtDayName(r.tarikh) + ' ' + r.masa_mula + '–' + r.masa_tamat + ' ' + r.subjek + ' ' + r.kelas; }
+      /** Draf kosong daripada jadual lama: guru melihat senarainya dan memutuskan. */
+      function lapukBanner() {
+        var l = res.draf_lapuk || [];
+        if (!l.length || res.kunci) return '';
+        return '<div class="alert warn" style="margin-bottom:14px">' + UI.icon('calendar') + '<div class="grow"><b>' + l.length + ' draf kosong tidak sepadan dengan Jadual Waktu</b>Jadual anda mungkin telah berubah: ' +
+          l.slice(0, 4).map(function (r) { return esc(ringkasSlot(r)); }).join('; ') + (l.length > 4 ? '; dan ' + (l.length - 4) + ' lagi' : '') + '.</div>' +
+          '<button class="btn sm" data-top="gantiLapuk" type="button">' + UI.icon('refresh') + 'Ganti ikut jadual baharu</button></div>';
+      }
       function cutiBanner() {
         var l = res.cuti || [];
         if (!l.length) return '';
@@ -144,7 +153,7 @@
         else b += '<button class="btn sm" data-a="lihat" type="button">' + UI.icon('eye') + (open[r.id] ? 'Tutup' : 'Lihat') + '</button>';
         if (r.status === 'Dihantar') b += '<button class="btn sm" data-a="tarik" type="button">' + UI.icon('undo') + 'Tarik Balik</button>';
         b += '<button class="btn sm" data-a="refleksi" type="button">' + UI.icon('message') + 'Refleksi</button>';
-        b += '<button class="btn sm" data-a="pbd" type="button">' + UI.icon('clipboard') + 'PBD</button><button class="btn sm" data-a="pdf" type="button">' + UI.icon('pdf') + 'PDF</button>' +
+        b += (ERPH_CORE.util.tiadaPbd(r.subjek) ? '' : '<button class="btn sm" data-a="pbd" type="button">' + UI.icon('clipboard') + 'PBD</button>') + '<button class="btn sm" data-a="pdf" type="button">' + UI.icon('pdf') + 'PDF</button>' +
           '<button class="btn sm" data-a="drive" type="button">' + UI.icon('cloud') + 'Simpan ke Drive</button>';
         if (edit) b += '<button class="btn sm danger icon" data-a="padam" type="button" title="Padam" aria-label="Padam">' + UI.icon('trash') + '</button>';
         return b;
@@ -248,7 +257,7 @@
           '<div class="small muted">' + st.j + ' RPH · ' + st.tunggu + ' menunggu · ' + st.sah + ' disahkan · ' + st.betul + ' perlu pembetulan · ' + st.draf + ' draf</div></div>' +
           '<div class="prog"><div class="row" style="justify-content:space-between;margin-bottom:5px"><span>Kemajuan penyerahan</span><b>' + pct + '%</b></div><div class="progress"><i style="width:' + pct + '%"></i></div></div></div></div>' +
           (S.bilKembali > st.betul ? '<div class="alert err" style="margin-bottom:14px">' + UI.icon('undo') + '<div class="grow"><b>' + (S.bilKembali - st.betul) + ' RPH dikembalikan dalam minggu lain</b>Baiki mengikut ulasan penyelia, kemudian hantar semula.</div><a class="btn sm" href="#/dashboard">Lihat senarai</a></div>' : '') +
-          drafBanner() + cutiBanner() + hantarBanner(m, st, locked) +
+          drafBanner() + cutiBanner() + lapukBanner() + hantarBanner(m, st, locked) +
           (list.length ? list.map(function (r) {
             return '<div class="rph-item" data-id="' + esc(r.id) + '"><div class="top-line"><h3>' + esc(r.subjek) + '</h3><span class="muted small">' + esc(r.kelas) + '</span>' + UI.statusChip(r.status) + UI.rphChips(r) + (perluRefleksi(r) ? '<span class="chip amber">Refleksi belum diisi</span>' : '') +
               (res.cuti || []).filter(function (c) { return c.tarikh === r.tarikh; }).map(function (c) { return '<span class="chip amber">Cuti: ' + esc(c.nama) + '</span>'; }).join('') +
@@ -539,16 +548,26 @@
       }
       async function refreshBadge() { await ERPH.refreshBoot(); }
 
+      /** Sebab kelas tidak dijalankan: [label butang, ayat]. Ayat mesti bermula "PdPc ditangguhkan" supaya dikenali Core (util.ditangguh). */
+      var TANGGUH = [['Program sekolah', 'program sekolah.'], ['Cuti', 'cuti.'], ['Berkursus', 'guru berkursus.'], ['Haji', 'guru mengerjakan haji.'], ['Lain-lain', '']];
       function openRefleksi(r) {
         var rtl = r.tulisan !== 'Rumi', k = 'ref:' + r.id, dr = Draf.ambil(k), pulih = dr && dr.teks !== r.refleksi ? dr : null;
         var m = UI.modal({
-          title: 'Refleksi pengajaran', body: '<p class="small muted" style="margin-bottom:10px">' + esc(r.subjek) + ' · ' + esc(r.kelas) + ' · ' + esc(UI.fmtDateLong(r.tarikh)) + '</p><div class="field"><label>Refleksi</label><textarea id="t-ref" rows="7" class="' + (rtl ? 'rtl' : '') + '" autofocus>' + esc(pulih ? pulih.teks : r.refleksi) + '</textarea>' + (pulih ? '<div class="hint" id="ref-pulih" style="color:var(--amber, #b45309)">Tulisan belum disimpan (' + esc(Draf.bila(pulih.masa)) + ') dipulihkan. <button class="btn sm" type="button" data-ref-asal>Guna versi tersimpan</button></div>' : '') + '<div class="hint">Isi selepas pengajaran selesai. Jika kelas tidak dijalankan, tulis sebabnya. Refleksi boleh dikemas kini walaupun RPH sudah dihantar.</div></div>',
+          title: 'Refleksi pengajaran', body: '<p class="small muted" style="margin-bottom:10px">' + esc(r.subjek) + ' · ' + esc(r.kelas) + ' · ' + esc(UI.fmtDateLong(r.tarikh)) + '</p><div class="field"><label>Refleksi</label><textarea id="t-ref" rows="7" class="' + (rtl ? 'rtl' : '') + '" autofocus>' + esc(pulih ? pulih.teks : r.refleksi) + '</textarea>' + (pulih ? '<div class="hint" id="ref-pulih" style="color:var(--amber, #b45309)">Tulisan belum disimpan (' + esc(Draf.bila(pulih.masa)) + ') dipulihkan. <button class="btn sm" type="button" data-ref-asal>Guna versi tersimpan</button></div>' : '') + '<div class="hint">Isi selepas pengajaran selesai. Refleksi boleh dikemas kini walaupun RPH sudah dihantar.</div></div>' +
+            '<div class="field" style="margin-top:14px"><label>Kelas tidak dijalankan? PdPc ditangguhkan kerana:</label><div class="ai-links" style="margin:6px 0">' + TANGGUH.map(function (t, i) { return '<button class="btn sm" type="button" data-tangguh="' + i + '">' + t[0] + '</button>'; }).join('') + '</div><div class="hint">Pilih sebab untuk mengisi ayat refleksi. PBD tidak diperlukan bagi kelas yang ditangguhkan.</div></div>',
           footer: '<button class="btn" data-close type="button">Batal</button><button class="btn primary" data-ok type="button">Simpan Refleksi</button>'
         });
         var tr = m.el.querySelector('#t-ref');
         tr.addEventListener('input', function () { if (tr.value === r.refleksi) Draf.buang(k); else Draf.simpan(k, { teks: tr.value }); });
+        UI.on(m.el, 'click', '[data-tangguh]', function (e, b) {
+          var ayat = 'PdPc ditangguhkan kerana ' + TANGGUH[+b.dataset.tangguh][1], baris = tr.value.split('\n');
+          if (ERPH_CORE.util.ditangguh({ refleksi: baris[0] })) baris.shift();   // tukar sebab: ganti ayat pertama sahaja
+          var lain = baris.join('\n').trim();
+          tr.value = ayat + (lain ? '\n' + lain : ''); tr.dispatchEvent(new Event('input')); tr.focus(); tr.setSelectionRange(ayat.length, ayat.length);
+        });
         UI.on(m.el, 'click', '[data-ref-asal]', function () { tr.value = r.refleksi; Draf.buang(k); m.el.querySelector('#ref-pulih').remove(); });
         UI.on(m.el, 'click', '[data-ok]', function (e, b) {
+          if (/ditangguhkan kerana[\s.]*$/i.test(tr.value)) { UI.toast('Tulis sebab PdPc ditangguhkan.', 'err'); tr.focus(); return; }
           UI.run(b, async function () { await ERPH.api('rph.refleksi', { id: r.id, refleksi: tr.value }); Draf.buang(k); m.close(); UI.toast('Refleksi disimpan.', 'ok'); await load(); }).catch(function () { });
         });
       }
@@ -565,6 +584,14 @@
         var k = b.dataset.top;
         if (k === 'buangCuti') {
           return UI.run(b, async function () { var r = await ERPH.api('rph.buangDrafCuti', { minggu_id: mid }); UI.toast(r.dibuang + ' draf kosong pada hari cuti dibuang.', 'ok'); await load(); await refreshBadge(); }).catch(function () { });
+        }
+        if (k === 'gantiLapuk') {
+          if (!(await UI.confirm({ title: 'Ganti draf ikut jadual baharu', message: 'Buang ' + res.draf_lapuk.length + ' draf kosong ini dan jana draf bagi waktu dalam Jadual Waktu semasa? ' + res.draf_lapuk.map(ringkasSlot).join('; ') + '.',
+            note: 'RPH yang sudah berisi tidak disentuh. Jika salah satu draf ini ialah kelas ganti yang anda tambah sendiri, isi draf itu dahulu.', ok: 'Ganti' }))) return;
+          return UI.run(b, async function () {
+            var r = await ERPH.api('rph.buangDrafCuti', { minggu_id: mid, jadual: true }), j = await ERPH.api('rph.jana', { minggu_id: mid, kosong: true });
+            UI.toast(r.dibuang + ' draf lama dibuang, ' + j.dijana + ' draf baharu dijana.', 'ok'); await load(); await refreshBadge();
+          }).catch(function () { });
         }
         if (k === 'tambah') return openEditor(null);
         if (k === 'hantarMinggu') {

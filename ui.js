@@ -104,7 +104,7 @@
   U.statusChip = function (s, longLabel) {
     return '<span class="chip ' + (ST[s] || '') + '">' + esc(longLabel && ST_LABEL[s] ? ST_LABEL[s] : s) + '</span>';
   };
-  U.jawatanPeranan = function (p) { return p === 'admin' ? 'Pentadbir' : p === 'penyelia' ? 'Penyelia' : 'Guru'; };
+  U.jawatanPeranan = function (p) { return p === 'admin' ? 'Admin' : p === 'gb' ? 'Guru Besar' : p === 'penyelia' ? 'Penyelia' : 'Guru'; };
 
   /**
    * Senarai status pengesahan setiap penyelia (GPK) bagi satu minggu — dikongsi Dashboard & Laporan.
@@ -252,8 +252,10 @@
   /** 'YYYY-MM-DDTHH:MM' -> 'Jumaat, 13 Nov, 15:00' */
   U.fmtMasa = function (t) { t = String(t || ''); return t ? U.fmtDayName(t.slice(0, 10)) + ', ' + U.fmtShort(t.slice(0, 10)) + (t.slice(11, 16) ? ', ' + t.slice(11, 16) : '') : ''; };
   /** Cip "Relief" dan "Lewat" bagi satu RPH. */
+  /** Kelas tidak dijalankan (refleksi bermula "PdPc ditangguhkan"). */
+  U.tangguhChip = function (r) { return ERPH_CORE.util.ditangguh(r) ? '<span class="chip amber" title="' + esc(String(r.refleksi).slice(0, 200)) + '">PdPc ditangguhkan</span>' : ''; };
   U.rphChips = function (r) {
-    return (r.relief_id ? '<span class="chip amber" title="Menggantikan ' + esc(r.relief_untuk) + '">Relief</span>' : '') + (r.lewat === 'ya' ? '<span class="chip st-betul" title="Dihantar selepas tarikh akhir">Lewat</span>' : '');
+    return U.tangguhChip(r) + (r.relief_id ? '<span class="chip amber" title="Menggantikan ' + esc(r.relief_untuk) + '">Relief</span>' : '') + (r.lewat === 'ya' ? '<span class="chip st-betul" title="Dihantar selepas tarikh akhir">Lewat</span>' : '');
   };
 
   U.download = function (name, data, type) {

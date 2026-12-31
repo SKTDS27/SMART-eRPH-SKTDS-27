@@ -52,6 +52,10 @@
     render: async function (v) {
       var S = ERPH.S, mid = S.mingguSemasa || (S.minggu.length ? S.minggu[S.minggu.length - 1].id : ''), guru = S.user.emel, res = null;
       var optGuru = ERPH.isReviewer() ? S.guru : [];
+      if (ERPH.sistem()) {   // akaun sistem tiada RPH sendiri: mula dengan guru pertama
+        if (!optGuru.length) { v.innerHTML = '<div class="page-head"><div><div class="eyebrow">Sejarah RPH</div><h1>RPH Mengikut Minggu</h1></div></div><div class="card"><div class="empty">Belum ada guru didaftarkan.</div></div>'; return; }
+        guru = optGuru.slice().sort(function (a, b) { return a.nama < b.nama ? -1 : 1; })[0].emel;
+      }
 
       if (!S.minggu.length) {
         v.innerHTML = '<div class="page-head"><div><div class="eyebrow">Sejarah RPH</div><h1>RPH Mengikut Minggu</h1></div></div><div class="card"><div class="empty">Belum ada minggu persekolahan ditetapkan.</div></div>';

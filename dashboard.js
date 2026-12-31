@@ -41,6 +41,13 @@
         alerts += '<div class="alert warn" style="margin-bottom:14px">' + UI.icon('shield') + '<div class="grow"><b>' + d.menunggu_semak + ' RPH menunggu pengesahan anda</b>Semak dan sahkan atau kembalikan dengan ulasan.</div><a class="btn sm" href="#/pengesahan">Buka pengesahan</a></div>';
       }
 
+      if (d.tiada_gb) {
+        alerts += '<div class="alert warn" style="margin-bottom:14px">' + UI.icon('shield') + '<div class="grow"><b>Belum ada akaun Guru Besar</b>Admin tidak mengesahkan RPH. Daftarkan emel Guru Besar dan pilih peranan Guru Besar, supaya RPH GPK dan guru tanpa penyelia dapat disahkan.</div><a class="btn sm" href="#/tetapan">Buka Tetapan</a></div>';
+      }
+      if (u.peranan === 'admin' && !u.sistem && u.jawatan === 'Guru Besar') {
+        alerts += '<div class="alert info" style="margin-bottom:14px">' + UI.icon('user') + '<div class="grow"><b>Akaun admin ini masih tercatat sebagai Guru Besar</b>Jika akaun ini hanya mengurus sistem, pilih Pentadbir Sistem pada Kegunaan akaun dalam Profil.</div><a class="btn sm" href="#/profil">Buka Profil</a></div>';
+      }
+
       if (d.minggu_cuti) alerts += '<div class="alert info" style="margin-bottom:14px">' + UI.icon('calendar') + '<div class="grow"><b>Minggu ' + esc(m.no) + ' cuti</b>Tiada RPH perlu dihantar minggu ini.</div></div>';
 
       var hariBars = d.hari.map(function (x) {
@@ -69,15 +76,18 @@
       v.innerHTML = alerts +
         '<div class="dash-top">' +
         '<div class="card welcome">' + UI.avatar(u, '') + '<div><div class="eyebrow">Selamat datang</div><h1>SMART eRPH ' + esc(S.tetapan.nama_sekolah) + '</h1>' +
-        '<div class="meta"><b>' + esc(u.nama) + '</b><span class="chip">' + esc(u.jawatan) + '</span>' + (u.peranan !== 'guru' ? '<span class="chip teal">' + UI.jawatanPeranan(u.peranan) + '</span>' : '') + '</div></div></div>' +
+        '<div class="meta"><b>' + esc(u.nama) + '</b>' + (u.sistem ? '' : '<span class="chip">' + esc(u.jawatan) + '</span>') + (u.peranan !== 'guru' && !u.sistem && UI.jawatanPeranan(u.peranan) !== u.jawatan ? '<span class="chip teal">' + UI.jawatanPeranan(u.peranan) + '</span>' : '') + '</div></div></div>' +
         '<div class="card weekcard"><div class="eyebrow">Minggu persekolahan</div>' + (m ? '<b>Minggu ' + esc(m.no) + '</b><small>' + esc(UI.fmtRange(m.mula, m.tamat)) + (m.status === 'Tutup' ? ' · Ditutup' : '') + '</small>' + (d.tarikh_akhir ? '<small style="display:block;margin-top:4px">Hantar sebelum ' + esc(UI.fmtMasa(d.tarikh_akhir)) + '</small>' : '') : '<b>—</b><small>Belum ditetapkan</small>') + '</div>' +
         '<div class="card"><div class="eyebrow">Hari ini</div><b style="font-size:20px;color:var(--navy);display:block;margin:4px 0 2px">' + esc(UI.fmtDayName(d.hari_ini)) + '</b><small class="muted">' + esc(UI.fmtDate(d.hari_ini)) + (d.cuti_hari_ini ? ' · Cuti: ' + esc(d.cuti_hari_ini) : '') + '</small></div>' +
         '</div>' +
 
-        '<div class="tiles">' +
+        '<div class="tiles">' + (u.sistem ?
+        '<a class="tile" href="#/tetapan"><span class="ti">' + UI.icon('settings') + '</span><b>Tetapan</b><small>Guru, minggu, murid dan DSKP</small></a>' +
+        '<a class="tile" href="#/jadual"><span class="ti">' + UI.icon('calendar') + '</span><b>Jadual Waktu</b><small>Isi jadual setiap guru</small></a>' +
+        '<a class="tile" href="#/relief"><span class="ti">' + UI.icon('users') + '</span><b>Guru Relief</b><small>Senarai tugasan ganti</small></a>' :
         '<a class="tile" href="#/rph"><span class="ti">' + UI.icon('edit') + '</span><b>Isi RPH</b><small>' + (m ? 'Minggu ' + esc(m.no) : 'Rancangan harian') + '</small></a>' +
         '<a class="tile" href="#/jadual"><span class="ti">' + UI.icon('calendar') + '</span><b>Jadual Waktu</b><small>Urus slot mengajar</small></a>' +
-        '<a class="tile" href="#/relief">' + (d.relief_hari_ini ? '<span class="count">' + d.relief_hari_ini + '</span>' : '') + '<span class="ti">' + UI.icon('users') + '</span><b>Guru Relief</b><small>' + (d.relief_hari_ini ? d.relief_hari_ini + ' tugasan hari ini' : 'Tugasan ganti') + '</small></a>' +
+        '<a class="tile" href="#/relief">' + (d.relief_hari_ini ? '<span class="count">' + d.relief_hari_ini + '</span>' : '') + '<span class="ti">' + UI.icon('users') + '</span><b>Guru Relief</b><small>' + (d.relief_hari_ini ? d.relief_hari_ini + ' tugasan hari ini' : 'Tugasan ganti') + '</small></a>') +
         (ERPH.isReviewer() ? '<a class="tile" href="#/laporan"><span class="ti">' + UI.icon('chart') + '</span><b>Laporan</b><small>Analisis penghantaran</small></a>' :
           '<a class="tile" href="#/pbd"><span class="ti">' + UI.icon('clipboard') + '</span><b>Perkembangan Murid</b><small>Isi TP murid</small></a>') +
         '</div>' +
@@ -93,10 +103,10 @@
         '</div><div class="perf-foot"><span>' + esc(u.nama) + '</span><span>' + p.jumlah + ' RPH minggu ini</span></div></div>' +
 
         '<div class="stack">' +
-        '<div class="card"><div class="card-h"><h2>Status RPH Minggu Ini</h2><span class="chip">' + sy.jumlah + ' RPH</span></div>' +
+        (u.sistem ? '' : '<div class="card"><div class="card-h"><h2>Status RPH Minggu Ini</h2><span class="chip">' + sy.jumlah + ' RPH</span></div>' +
         '<div class="statgrid"><div class="stat"><small>Jumlah RPH</small><b>' + sy.jumlah + '</b></div><div class="stat"><small>Draf</small><b>' + sy.draf + '</b></div>' +
         '<div class="stat s-sah"><small>Disahkan</small><b>' + sy.disahkan + '</b></div><div class="stat s-hantar"><small>Menunggu pengesahan</small><b>' + sy.menunggu + '</b></div>' +
-        '<div class="stat s-betul"><small>Perlu pembetulan</small><b>' + sy.betul + '</b></div><div class="stat dark"><small>Tugas relief hari ini</small><b>' + d.relief_hari_ini + '</b></div></div></div>' +
+        '<div class="stat s-betul"><small>Perlu pembetulan</small><b>' + sy.betul + '</b></div><div class="stat dark"><small>Tugas relief hari ini</small><b>' + d.relief_hari_ini + '</b></div></div></div>') +
         '<div class="card"><div class="card-h"><h2>Pengumuman</h2>' + UI.icon('megaphone') + '</div>' +
         (d.pengumuman.length ? '<div class="stack-s">' + d.pengumuman.map(function (a) {
           return '<div class="ann"><b>' + esc(a.tajuk) + '</b>' + (a.kandungan ? '<p>' + esc(a.kandungan) + '</p>' : '') + '<small>' + esc(UI.fmtStamp(a.tarikh)) + ' · ' + esc(a.oleh) + '</small></div>';
@@ -109,7 +119,7 @@
             ? '<div class="alert warn" style="margin-bottom:10px">' + UI.icon('alert') + '<div class="grow"><b>' + d.penyelia_status.filter(function (x) { return x.status === 'belum_sahkan'; }).length + ' penyelia belum selesai mengesahkan RPH minggu ini</b>' + d.penyelia_status.filter(function (x) { return x.status === 'belum_sahkan'; }).map(function (x) { return esc(x.nama); }).join('; ') + '</div></div>' : '') +
           UI.penyeliaStatus(d.penyelia_status) + '</div>' : '') +
 
-        '<div class="card"><div class="card-h"><h2>Jadual Hari Ini</h2><a class="eyebrow" href="#/jadual">Buka jadual →</a></div>' + sched + '</div>';
+        (u.sistem ? '' : '<div class="card"><div class="card-h"><h2>Jadual Hari Ini</h2><a class="eyebrow" href="#/jadual">Buka jadual →</a></div>' + sched + '</div>');
 
       UI.on(v, 'click', '[data-prefill]', function (e, b) {
         ERPH.isiRph({ tarikh: d.hari_ini, masa_mula: b.dataset.mula, masa_tamat: b.dataset.tamat, subjek: b.dataset.subjek, kelas: b.dataset.kelas, minggu_id: m ? m.id : '' });
